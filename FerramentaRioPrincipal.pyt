@@ -249,30 +249,20 @@ class RioPrincipalSubbaciasTool(object):
         campos_existentes = {f.name.lower(): f.name for f in arcpy.ListFields(shapefile_subbacias)}
         f_grid = campos_existentes.get("gridcode", "gridcode")
         f_id = campos_existentes.get("id", f_grid)
-        f_fid_res = campos_existentes.get("fid_reserv", f_grid)
         f_area = campos_existentes.get("area", None)
-        f_lrio = campos_existentes.get("lrio", None)
 
         atributos_sub = {}
-        campos_busca = [f_grid, f_id, f_fid_res, "SHAPE@AREA"]
+        campos_busca = [f_grid, f_id, "SHAPE@AREA"]
         if f_area:
             campos_busca.append(f_area)
-        if f_lrio:
-            campos_busca.append(f_lrio)
 
         with arcpy.da.SearchCursor(shapefile_subbacias, campos_busca) as cur:
             for row in cur:
                 gc = int(row[0])
-                idx_extra = 4
-                area_m2 = float(row[idx_extra]) if (f_area and row[idx_extra] is not None) else float(row[3])
-                if f_area:
-                    idx_extra += 1
-                lrio_val = float(row[idx_extra]) if (f_lrio and row[idx_extra] is not None) else 0.0
+                area_m2 = float(row[3]) if (f_area and row[3] is not None) else float(row[2])
                 atributos_sub[gc] = {
                     "Id": int(row[1]),
-                    "FID_reserv": int(row[2]),
-                    "area_km2": area_m2 / 1e6,
-                    "Lrio_orig": lrio_val
+                    "area_km2": area_m2 / 1e6
                 }
 
         caminho_raster_subbacias = os.path.join(arcpy.env.scratchFolder, "subbacias_raster_temp.tif")
@@ -323,14 +313,6 @@ class RioPrincipalSubbaciasTool(object):
         ))
 
         rotulo_lista = rotulo.tolist()
-        alcanca_o_exutorio = [False] * numero_celulas
-        for exutorio in exutorio_da_subbacia.values():
-            alcanca_o_exutorio[exutorio] = True
-        for i in reversed(ordem_montante_para_jusante):
-            j = jusante_lista[i]
-            if j >= 0 and rotulo_lista[j] == rotulo_lista[i] and alcanca_o_exutorio[j]:
-                alcanca_o_exutorio[i] = True
-        fracao_que_alcanca = (pd.Series(alcanca_o_exutorio).groupby(rotulo).mean() * 100.0).to_dict()
 
         subbacia_a_jusante = {}
         for k, exutorio in exutorio_da_subbacia.items():
@@ -401,12 +383,11 @@ class RioPrincipalSubbaciasTool(object):
             Lmont_km = float(maior_comprimento_a_montante[exutorio]) / 1000.0
             decl_m_km = (cota_inicio - cota_fim) / L_km if L_km > 0 else 0.0
 
-            info_orig = atributos_sub.get(int(k), {"Id": int(k), "FID_reserv": int(k), "area_km2": 0.0, "Lrio_orig": 0.0})
+            info_orig = atributos_sub.get(int(k), {"Id": int(k), "area_km2": 0.0})
 
             resultados.append({
                 "gridcode": int(k),
                 "Id": info_orig["Id"],
-                "FID_reserv": info_orig["FID_reserv"],
                 "tipo": tipo,
                 "L_km": round(L_km, 3),
                 "Llfp_km": round(Llfp_km, 3),
@@ -416,9 +397,7 @@ class RioPrincipalSubbaciasTool(object):
                 "decl_m_km": round(decl_m_km, 3),
                 "area_km2": round(info_orig["area_km2"], 4),
                 "sub_jus": int(subbacia_a_jusante[k]),
-                "n_mont": int(numero_subbacias_a_montante[k]),
-                "Lrio_orig": round(info_orig["Lrio_orig"], 2),
-                "qc_pct": round(float(fracao_que_alcanca.get(k, 100.0)), 1)
+                "n_mont": int(numero_subbacias_a_montante[k])
             })
             caminhos[int(k)] = np.array(caminho_k)
 
@@ -434,35 +413,31 @@ class RioPrincipalSubbaciasTool(object):
             linhas_excel.append({
                 "gridcode": r["gridcode"],
                 "Id": r["Id"],
-                "FID_reserv": r["FID_reserv"],
                 "tipo": r["tipo"],
-                "L_km (rio principal)": r["L_km"],
-                "Llfp_km (maior rio desde nascente interna)": r["Llfp_km"],
-                "Lmont_km (maior percurso total até o exutório)": r["Lmont_km"],
-                "z_inicio_m": r["z_ini"],
-                "z_exutorio_m": r["z_fim"],
-                "declividade_m_km": r["decl_m_km"],
-                "area_km2": round(r["area_km2"], 3),
-                "sub_bacia_jusante (gridcode)": r["sub_jus"],
-                "n_sub_bacias_montante": r["n_mont"],
-                "Lrio_original": r["Lrio_orig"],
-                "qc_pct_area_drenando_ao_exutorio": r["qc_pct"]
+                "comprimento_rio_principal_km": r["L_km"],
+                "maior_rio_interno_km": r["Llfp_km"],
+                "maior_percurso_ate_cabeceira_km": r["Lmont_km"],
+                "altura_nascente_m": r["z_ini"],
+                "altura_exutorio_m": r["z_fim"],
+                "declividade_media_m_km": r["decl_m_km"],
+                "area_subbacia_km2": round(r["area_km2"], 3),
+                "id_subbacia_desague": r["sub_jus"],
+                "n_subbacias_desaguam": r["n_mont"]
             })
 
         df_excel = pd.DataFrame(linhas_excel).sort_values("gridcode")
         caminho_excel = os.path.join(pasta_saida, "rios_principais_subbacias.xlsx")
+        caminho_csv = os.path.join(pasta_saida, "rios_principais_subbacias.csv")
 
         texto_leia_me = [
             f"Base: {os.path.basename(caminho_fill)} + {os.path.basename(caminho_acc)} (Copernicus 30 m, UTM 24S), direção de fluxo D8 reconstruída; sub-bacias: {os.path.basename(shapefile_subbacias)}",
             None,
-            "tipo 1-nascente: o rio principal nasce dentro da sub-bacia e termina no exutório dela. L_km = caminho de fluxo mais longo dentro da sub-bacia (nascente -> exutório).",
-            "tipo 2-atravessa: o rio principal (o de maior área de drenagem) entra vindo de uma sub-bacia a montante e atravessa esta até o exutório. L_km = comprimento do trecho dentro da sub-bacia (ponto de entrada -> exutório).",
+            "tipo 1-nascente: o rio principal nasce dentro da sub-bacia e termina no exutório dela. comprimento_rio_principal_km (L_km) = caminho de fluxo mais longo dentro da sub-bacia (nascente -> exutório).",
+            "tipo 2-atravessa: o rio principal (o de maior área de drenagem) entra vindo de uma sub-bacia a montante e atravessa esta até o exutório. comprimento_rio_principal_km (L_km) = comprimento do trecho dentro da sub-bacia (ponto de entrada -> exutório).",
             None,
-            "Llfp_km: maior percurso a partir de uma nascente interna (só células da própria sub-bacia). Nas tipo 1 é igual a L_km.",
-            "Lmont_km: maior percurso desde a nascente mais distante de toda a área a montante (inclui sub-bacias a montante) até o exutório.",
-            "sub_jus: gridcode da sub-bacia para onde esta drena (-1 = exutório da bacia). n_mont: nº de sub-bacias que drenam diretamente para esta.",
-            "qc_pct: % das células da sub-bacia que drenam (pela D8) até o exutório dela – indica o encaixe entre o polígono e o MDE.",
-            "Lrio_original: coluna Lrio do shapefile original, para comparação.",
+            "maior_rio_interno_km (Llfp_km): maior percurso a partir de uma nascente interna (só células da própria sub-bacia). Nas tipo 1 é igual a comprimento_rio_principal_km.",
+            "maior_percurso_ate_cabeceira_km (Lmont_km): maior percurso desde a nascente mais distante de toda a área a montante (inclui sub-bacias a montante) até o exutório.",
+            "id_subbacia_desague (sub_jus): gridcode da sub-bacia para onde esta drena (-1 = exutório da bacia). n_subbacias_desaguam (n_mont): nº de sub-bacias que drenam diretamente para esta.",
             f"Comprimentos D8: passo ortogonal = {tamanho_celula:.2f} m, diagonal = {tamanho_celula * np.sqrt(2):.2f} m."
         ]
         df_leia_me = pd.DataFrame({
@@ -473,6 +448,8 @@ class RioPrincipalSubbaciasTool(object):
             df_excel.to_excel(writer, sheet_name="rios_subbacias", index=False)
             df_leia_me.to_excel(writer, sheet_name="leia-me", index=False)
 
+        df_excel.to_csv(caminho_csv, index=False, encoding="utf-8-sig")
+
         nome_shp_rios = "rios_principais_subbacias.shp"
         caminho_shp_rios = os.path.join(pasta_saida, nome_shp_rios)
         if arcpy.Exists(caminho_shp_rios):
@@ -480,12 +457,11 @@ class RioPrincipalSubbaciasTool(object):
 
         arcpy.management.CreateFeatureclass(pasta_saida, nome_shp_rios, "POLYLINE", spatial_reference=sr)
         defs_campos = [
-            ("gridcode", "LONG", None), ("Id", "LONG", None), ("FID_reserv", "LONG", None),
+            ("gridcode", "LONG", None), ("Id", "LONG", None),
             ("tipo", "TEXT", 12), ("L_km", "DOUBLE", None), ("Llfp_km", "DOUBLE", None),
             ("Lmont_km", "DOUBLE", None), ("z_ini", "DOUBLE", None), ("z_fim", "DOUBLE", None),
             ("decl_m_km", "DOUBLE", None), ("area_km2", "DOUBLE", None),
-            ("sub_jus", "LONG", None), ("n_mont", "LONG", None),
-            ("Lrio_orig", "DOUBLE", None), ("qc_pct", "DOUBLE", None)
+            ("sub_jus", "LONG", None), ("n_mont", "LONG", None)
         ]
         for nome_c, tipo_c, tam_c in defs_campos:
             arcpy.management.AddField(caminho_shp_rios, nome_c, tipo_c, field_length=tam_c)
@@ -520,11 +496,10 @@ class RioPrincipalSubbaciasTool(object):
 
                 geom_linha = arcpy.Polyline(pts_arr, sr)
                 cur_rios.insertRow([
-                    geom_linha, reg["gridcode"], reg["Id"], reg["FID_reserv"], reg["tipo"],
+                    geom_linha, reg["gridcode"], reg["Id"], reg["tipo"],
                     reg["L_km"], reg["Llfp_km"], reg["Lmont_km"],
                     round(reg["z_ini"], 1), round(reg["z_fim"], 1),
-                    reg["decl_m_km"], reg["area_km2"], reg["sub_jus"], reg["n_mont"],
-                    reg["Lrio_orig"], reg["qc_pct"]
+                    reg["decl_m_km"], reg["area_km2"], reg["sub_jus"], reg["n_mont"]
                 ])
 
                 tipo_ponto_ini = "nascente" if reg["tipo"] == "1-nascente" else "entrada"
@@ -564,6 +539,7 @@ class RioPrincipalSubbaciasTool(object):
         messages.addMessage("============================================================")
         messages.addMessage("PROCESSAMENTO CONCLUÍDO COM SUCESSO!")
         messages.addMessage(f"  -> Planilha Excel: {caminho_excel}")
+        messages.addMessage(f"  -> Tabela CSV: {caminho_csv}")
         messages.addMessage(f"  -> Shapefile Rios: {caminho_shp_rios}")
         messages.addMessage(f"  -> Shapefile Pontos: {caminho_shp_pts}")
         messages.addMessage("============================================================")

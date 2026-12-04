@@ -12,6 +12,8 @@ Quando trabalhamos com recortes de bacias que já possuem um MDE preenchido (`fi
 
 Para contornar esse problema, o algoritmo não tenta descobrir a drenagem do zero. Ele parte do `FlowAccumulation` já validado e reconstrói, a partir dele, para qual vizinho cada célula deságua. Em seguida, extrai os rios principais de toda a bacia e de cada sub-bacia em tempo linear ($O(N)$). O processo tem cinco blocos.
 
+![Três camadas de entrada alinhadas](img/tres_camadas.svg)
+
 ---
 
 ## Bloco 1: leitura dos rasters e indexação em 1D
@@ -54,6 +56,8 @@ Entre os candidatos que restaram, o código calcula a declividade descendente:
 $$\text{declividade} = \frac{z_{\text{atual}} - z_{\text{vizinho}}}{\Delta s}$$
 
 Os candidatos são ordenados da maior para a menor declividade (`n0`, `n1`, `n2`, `n3`). Em terreno inclinado normal, o primeiro candidato (`n0`, de maior declividade) costuma ser escolhido diretamente como o próximo nó do grafo.
+
+![Como a ferramenta decide por onde o rio passa](img/passo_a_passo_rio_principal.svg)
 
 ### 3. Conservação de massa em espelhos d'água
 
