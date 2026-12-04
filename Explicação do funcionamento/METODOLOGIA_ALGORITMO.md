@@ -1,6 +1,6 @@
 # Metodologia do algoritmo
 
-Este documento explica como o algoritmo implementado em `FerramentaRioPrincipal.pyt` e `script_original_standalone.py` extrai os rios principais e as métricas morfométricas de uma bacia hidrográfica a partir de um MDE preenchido (`fill`) e de um raster de acumulação de fluxo (`flowacc`).
+Este documento explica como o algoritmo implementado em `FerramentaRioPrincipal.pyt` e `script_original.py` extrai os rios principais e as métricas morfométricas de uma bacia hidrográfica a partir de um MDE preenchido (`fill`) e de um raster de acumulação de fluxo (`flowacc`).
 
 ---
 
