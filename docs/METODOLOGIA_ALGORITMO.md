@@ -111,7 +111,7 @@ Na última etapa, as sequências de células traçadas são convertidas em métr
 
 Para cada sub-bacia, o código calcula o comprimento real `L_km` somando os passos ortogonais ($30\text{ m}$) e diagonais ($42,43\text{ m}$) ao longo do trecho e convertendo o total para quilômetros. As cotas `z_ini` e `z_fim` são lidas diretamente no MDE preenchido nos pontos inicial (nascente ou entrada) e final (exutório). A partir delas, calcula-se a declividade média do canal em metros por quilômetro:
 
-$$\text{decl\_m\_km} = \frac{z_{\text{ini}} - z_{\text{fim}}}{L_{\text{km}}}$$
+$$\mathrm{decl} = \frac{z_{\mathrm{ini}} - z_{\mathrm{fim}}}{L_{\mathrm{km}}}$$
 
 O controle de qualidade (`qc_pct`) mede a porcentagem de células da sub-bacia `k` que, seguindo a árvore D8 reconstruída, chegam de fato ao exutório da própria sub-bacia. Esse valor serve para verificar a coerência geométrica entre os polígonos vetoriais e o relevo do MDE.
 
