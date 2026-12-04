@@ -8,7 +8,7 @@ Este documento explica como o algoritmo implementado em `FerramentaRioPrincipal.
 
 Na hidrologia computacional, o **modelo D8** (*8-Direction Flow Model*) representa o escoamento superficial em uma grade raster assumindo que toda a água de uma célula drena para apenas um dos seus 8 vizinhos adjacentes. Quatro vizinhos são ortogonais (Norte, Sul, Leste e Oeste, com passo de $30\text{ m}$) e quatro são diagonais (com passo de $30\sqrt{2} \approx 42,43\text{ m}$). Dessa forma, a drenagem forma uma árvore convergente sem bifurcações.
 
-Quando trabalhamos com recortes de bacias que já possuem um MDE preenchido (`fill`) e uma acumulação de fluxo (`flowacc`) validados, rodar um `FlowDirection` padrão do zero pode gerar inconsistências em áreas planas, como o espelho d'água de açudes e reservatórios. Nessas regiões, todas as células vizinhas têm a mesma altitude ($z$) e a declividade empata em zero.
+Em recortes de bacias que já possuem um MDE preenchido (`fill`) e uma acumulação de fluxo (`flowacc`) validados, rodar um `FlowDirection` padrão do zero pode gerar inconsistências em áreas planas, como o espelho d'água de açudes e reservatórios. Nessas regiões, todas as células vizinhas têm a mesma altitude ($z$) e a declividade empata em zero.
 
 Para contornar esse problema, o algoritmo não tenta descobrir a drenagem do zero. Ele parte do `FlowAccumulation` já validado e reconstrói, a partir dele, para qual vizinho cada célula deságua. Em seguida, extrai os rios principais de toda a bacia e de cada sub-bacia em tempo linear ($O(N)$). O processo tem cinco blocos.
 
@@ -67,7 +67,7 @@ Para resolver o empate sem quebrar a árvore nem criar ciclos, o algoritmo usa a
 
 O algoritmo percorre as células em ordem decrescente de acumulação (`ordem_decrescente`), dos canais principais para as bordas. Ao testar o primeiro candidato (`nd0`), ele verifica se a capacidade disponível daquele destino (`R_lista[nd0]`) ainda comporta a entrega (`R_lista[nd0] >= FlowAcc[c] + 1`). Se couber, a conexão é confirmada e o valor é descontado de `R_lista[nd0]`. Se não couber, o destino já teve sua soma preenchida por outros afluentes, então o algoritmo testa o segundo candidato (`nd1`) e assim por diante (`nd2`, `nd3`).
 
-Por exemplo, considere uma célula destino **D1** com `FlowAcc = 10` em uma área plana. Se o **Afluente X** (`FlowAcc = 6`, entrega `7`) se conecta a **D1**, restam `3` unidades (`10 - 7 = 3`) disponíveis em **D1**. Se em seguida o **Afluente Y** (`FlowAcc = 5`, entrega `6`) tentar entrar em **D1**, o algoritmo bloqueia a conexão porque `6 > 3` (a soma $7 + 6 = 13$ passaria do `10` original) e redireciona **Y** para o seu segundo candidato (**D2**). Depois, um **Afluente Z** (`FlowAcc = 2`, entrega `3`) fecha a conta de **D1** ($7 + 3 = 10$).
+Por exemplo, considere uma célula destino D1 com `FlowAcc = 10` em uma área plana. Se o Afluente X (`FlowAcc = 6`, entrega `7`) se conecta a D1, restam `3` unidades (`10 - 7 = 3`) disponíveis em D1. Se em seguida o Afluente Y (`FlowAcc = 5`, entrega `6`) tentar entrar em D1, o algoritmo bloqueia a conexão porque `6 > 3` (a soma $7 + 6 = 13$ passaria do `10` original) e redireciona Y para o seu segundo candidato (D2). Depois, um Afluente Z (`FlowAcc = 2`, entrega `3`) fecha a conta de D1 ($7 + 3 = 10$).
 
 Caso em algum empate nenhum candidato tenha folga na soma, o código aplica um *fallback* e conecta a célula ao primeiro candidato (`nd0`), que ainda satisfaz `A_vizinho > A_atual`. Isso evita células órfãs, mantém o fluxo sempre para acumulação crescente e impede a formação de ciclos.
 
@@ -103,7 +103,7 @@ Os polígonos são rasterizados (`PolygonToRaster`) com o mesmo alinhamento do M
 
 Em cada sub-bacia `k`, a célula com maior `FlowAccumulation` é identificada como o exutório. Olhando para onde esse exutório deságua (`celula_jusante[exutorio]`) e lendo o `rotulo` da célula de destino, o código define `sub_jus`, que indica em qual sub-bacia a sub-bacia `k` deságua. Contando quantas sub-bacias têm `sub_jus == k`, obtém-se `n_mont`, o número de sub-bacias afluentes a montante.
 
-Para traçar o rio principal de cada sub-bacia, o algoritmo parte do exutório de `k` e sobe a rede pixel a pixel usando o índice invertido (*backtracking*). Não é preciso consultar altitudes novamente, pois as direções já estão definidas no grafo. O traçado segue dois casos:
+Para traçar o rio principal de cada sub-bacia, o algoritmo parte do exutório de `k` e sobe a rede célula a célula usando o índice invertido (*backtracking*). Não é preciso consultar altitudes novamente, pois as direções já estão definidas no grafo. O traçado segue dois casos:
 * **Tipo `1-nascente`:** ocorre quando nenhuma sub-bacia deságua em `k` (`n_mont == 0`) ou quando o canal principal nasce dentro dela. O algoritmo sobe mantendo-se dentro de `rotulo == k` e escolhendo sempre a célula afluente com maior `maior_comprimento_local + passo`, até chegar à nascente.
 * **Tipo `2-atravessa`:** ocorre quando `n_mont > 0` e o rio principal vem de uma sub-bacia a montante, apenas atravessando `k`. Partindo do exutório, o algoritmo sobe escolhendo a célula afluente de maior `FlowAccumulation` até dar o primeiro passo fora do polígono (`rotulo != k`). A última célula visitada ainda dentro de `k` é marcada como o ponto de entrada, e o comprimento `L_km` mede esse trecho interno da entrada até o exutório.
 

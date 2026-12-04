@@ -19,7 +19,7 @@ O repositório inclui os dados de entrada da Bacia do Açude Pentecoste como est
    - **1. Raster MDE Corrigido (Fill):** o raster de MDE preenchido (`fill`) com as altitudes de cada célula da bacia (por exemplo, `fill_pentecoste.tif`).
    - **2. Raster de Acumulação de Fluxo:** o raster de acumulação de fluxo (`flowacc`) (por exemplo, `flowacc_pentecoste.tif`).
    - **3. Shapefile das Sub-bacias:** o arquivo vetorial de polígonos das sub-bacias (por exemplo, `subbacias_pg_cop_revised_734.shp`).
-   - **4. Pasta de Saída:** o diretório onde serão salvos a planilha `.xlsx` e os shapefiles gerados.
+   - **4. Pasta de Saída:** o diretório onde serão salvos os shapefiles, a planilha `.xlsx` e a tabela `.csv` gerados.
    - **5. Gerar também Rio Principal da Bacia Inteira (opcional):** marque se quiser exportar também a polilinha contínua do rio principal de toda a bacia (`rio_principal_bacia.shp`).
    ![Preencher Parâmetros da Ferramenta](docs/img/04_preencher_parametros_ferramenta.jpg)
 6. **Visualize os resultados no mapa:** Ao clicar em **Executar**, a ferramenta processa os dados e adiciona os shapefiles resultantes no painel **Conteúdo** do mapa ativo.
@@ -44,7 +44,7 @@ O repositório inclui os dados de entrada da Bacia do Açude Pentecoste como est
 └── README.md                           # Documentação principal e tutorial de uso
 ```
 
-Ao rodar a ferramenta no ArcGIS Pro e apontar para uma pasta de saída (como `resultados/`), o código grava os shapefiles `rios_principais_subbacias.*`, `pontos_rios_subbacias.*`, `rio_principal_bacia.*` (quando habilitado), além da planilha `rios_principais_subbacias.xlsx` e da tabela `rios_principais_subbacias.csv`.
+Ao rodar a ferramenta no ArcGIS Pro e apontar para uma pasta de saída (como `resultados/`), o código grava os shapefiles `rios_principais_subbacias.*`, `pontos_rios_subbacias.*`, `rio_principal_bacia.*` (quando habilitado), a planilha `rios_principais_subbacias.xlsx` e a tabela `rios_principais_subbacias.csv`.
 
 ---
 
