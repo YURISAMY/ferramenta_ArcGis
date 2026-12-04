@@ -44,31 +44,28 @@ O repositório inclui os dados de entrada da Bacia do Açude Pentecoste como est
 └── README.md                           # Documentação principal e tutorial de uso
 ```
 
-Ao rodar a ferramenta no ArcGIS Pro e apontar para uma pasta de saída (como `resultados/`), o código grava os shapefiles `rios_principais_subbacias.*`, `pontos_rios_subbacias.*`, `rio_principal_bacia.*` (quando habilitado) e a planilha `rios_principais_subbacias.xlsx`.
+Ao rodar a ferramenta no ArcGIS Pro e apontar para uma pasta de saída (como `resultados/`), o código grava os shapefiles `rios_principais_subbacias.*`, `pontos_rios_subbacias.*`, `rio_principal_bacia.*` (quando habilitado), além da planilha `rios_principais_subbacias.xlsx` e da tabela `rios_principais_subbacias.csv`.
 
 ---
 
 ## Dicionário de dados das saídas
 
-### 1. Rios principais por sub-bacia (`rios_principais_subbacias.shp` e aba `rios_subbacias` do `.xlsx`)
+### 1. Rios principais por sub-bacia (`rios_principais_subbacias.xlsx`, `.csv` e `.shp`)
 
-| Coluna | Descrição |
-| :--- | :--- |
-| `gridcode` | Identificador único da sub-bacia, usado como chave de ligação com o shapefile de entrada. |
-| `Id` | Identificador numérico sequencial da feição no shapefile de sub-bacias. |
-| `FID_reserv` | Identificador associado ao reservatório ou feição original no polígono de entrada. |
-| `tipo` | Classificação do trecho na sub-bacia. Pode ser `1-nascente` (rio nasce na sub-bacia) ou `2-atravessa` (rio vem de montante). |
-| `L_km` | Comprimento real do trecho do rio principal dentro da sub-bacia, em km, somando passos ortogonais e diagonais. |
-| `Llfp_km` | Maior percurso interno (*longest flow path* local) dentro dos limites da sub-bacia, em km. |
-| `Lmont_km` | Maior percurso acumulado a montante, medido desde a nascente mais distante da bacia até o exutório da sub-bacia, em km. |
-| `z_ini` | Cota altimétrica, em metros, no ponto inicial do trecho (`nascente` ou `entrada`). |
-| `z_fim` | Cota altimétrica, em metros, no ponto final do trecho (`exutorio`). |
-| `decl_m_km` | Declividade média do canal na sub-bacia, em $\text{m/km}$, calculada por $(z_{\text{ini}} - z_{\text{fim}}) / L_{\text{km}}$. |
-| `area_km2` | Área da sub-bacia em $\text{km}^2$. |
-| `sub_jus` | `gridcode` da sub-bacia imediatamente a jusante para onde esta sub-bacia drena. |
-| `n_mont` | Quantidade de sub-bacias afluentes que deságuam diretamente a montante desta sub-bacia. |
-| `Lrio_orig` | Comprimento de referência original registrado no atributo de entrada, quando presente. |
-| `qc_pct` | Controle de qualidade, em porcentagem. Indica quantas células da sub-bacia chegam ao exutório da própria sub-bacia seguindo a árvore D8 reconstruída. |
+| Coluna (Planilha / CSV) | Campo (`.shp`) | Descrição |
+| :--- | :--- | :--- |
+| `gridcode` | `gridcode` | Identificador único da sub-bacia, usado como chave de ligação com o shapefile de entrada. |
+| `gridcode_desague` | `sub_jus` | `gridcode` da sub-bacia imediatamente a jusante para onde esta sub-bacia drena (`-1` no exutório da bacia). |
+| `Id` | `Id` | Identificador numérico sequencial da feição no shapefile de sub-bacias. |
+| `tipo` | `tipo` | Classificação do trecho na sub-bacia. Pode ser `1-nascente` (rio nasce na sub-bacia) ou `2-atravessa` (rio vem de montante). |
+| `comprimento_rio_principal_km` | `L_km` | Comprimento real do trecho do rio principal dentro da sub-bacia, em km, somando passos ortogonais e diagonais. |
+| `maior_rio_interno_km` | `Llfp_km` | Maior percurso interno (*longest flow path* local) dentro dos limites da sub-bacia, em km. |
+| `maior_percurso_ate_cabeceira_km` | `Lmont_km` | Maior percurso acumulado a montante, medido desde a nascente mais distante da bacia até o exutório da sub-bacia, em km. |
+| `altura_nascente_m` | `z_ini` | Cota altimétrica, em metros, no ponto inicial do trecho (`nascente` ou `entrada`). |
+| `altura_exutorio_m` | `z_fim` | Cota altimétrica, em metros, no ponto final do trecho (`exutorio`). |
+| `declividade_media_m_km` | `decl_m_km` | Declividade média do canal na sub-bacia, em $\text{m/km}$, calculada por $(z_{\text{ini}} - z_{\text{fim}}) / L_{\text{km}}$. |
+| `area_subbacia_km2` | `area_km2` | Área da sub-bacia em $\text{km}^2$. |
+| `n_subbacias_desaguam` | `n_mont` | Quantidade de sub-bacias afluentes que deságuam diretamente a montante desta sub-bacia. |
 
 ### 2. Pontos notáveis (`pontos_rios_subbacias.shp`)
 

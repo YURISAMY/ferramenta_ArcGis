@@ -412,6 +412,7 @@ class RioPrincipalSubbaciasTool(object):
         for r in resultados:
             linhas_excel.append({
                 "gridcode": r["gridcode"],
+                "gridcode_desague": r["sub_jus"],
                 "Id": r["Id"],
                 "tipo": r["tipo"],
                 "comprimento_rio_principal_km": r["L_km"],
@@ -421,7 +422,6 @@ class RioPrincipalSubbaciasTool(object):
                 "altura_exutorio_m": r["z_fim"],
                 "declividade_media_m_km": r["decl_m_km"],
                 "area_subbacia_km2": round(r["area_km2"], 3),
-                "id_subbacia_desague": r["sub_jus"],
                 "n_subbacias_desaguam": r["n_mont"]
             })
 
@@ -437,7 +437,7 @@ class RioPrincipalSubbaciasTool(object):
             None,
             "maior_rio_interno_km (Llfp_km): maior percurso a partir de uma nascente interna (só células da própria sub-bacia). Nas tipo 1 é igual a comprimento_rio_principal_km.",
             "maior_percurso_ate_cabeceira_km (Lmont_km): maior percurso desde a nascente mais distante de toda a área a montante (inclui sub-bacias a montante) até o exutório.",
-            "id_subbacia_desague (sub_jus): gridcode da sub-bacia para onde esta drena (-1 = exutório da bacia). n_subbacias_desaguam (n_mont): nº de sub-bacias que drenam diretamente para esta.",
+            "gridcode_desague (sub_jus): gridcode da sub-bacia para onde esta drena (-1 = exutório da bacia). n_subbacias_desaguam (n_mont): nº de sub-bacias que drenam diretamente para esta.",
             f"Comprimentos D8: passo ortogonal = {tamanho_celula:.2f} m, diagonal = {tamanho_celula * np.sqrt(2):.2f} m."
         ]
         df_leia_me = pd.DataFrame({

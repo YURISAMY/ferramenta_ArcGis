@@ -109,7 +109,7 @@ Para traçar o rio principal de cada sub-bacia, o algoritmo parte do exutório d
 
 ---
 
-## Bloco 5: métricas morfométricas, `qc_pct` e exportação
+## Bloco 5: métricas morfométricas e exportação
 
 Na última etapa, as sequências de células traçadas são convertidas em métricas físicas e arquivos georreferenciados.
 
@@ -117,10 +117,9 @@ Para cada sub-bacia, o código calcula o comprimento real `L_km` somando os pass
 
 $$\mathrm{decl} = \frac{z_{\mathrm{ini}} - z_{\mathrm{fim}}}{L_{\mathrm{km}}}$$
 
-O controle de qualidade (`qc_pct`) mede a porcentagem de células da sub-bacia `k` que, seguindo a árvore D8 reconstruída, chegam de fato ao exutório da própria sub-bacia. Esse valor serve para verificar a coerência geométrica entre os polígonos vetoriais e o relevo do MDE.
-
 Por fim, os índices `(linha, coluna)` de cada caminho são convertidos para coordenadas projetadas `(X, Y)` no sistema de referência do MDE (`SpatialReference`), gerando os arquivos de saída:
 * `rios_principais_subbacias.shp` (polilinhas dos rios principais por sub-bacia)
 * `pontos_rios_subbacias.shp` (pontos notáveis: `nascente`, `entrada` e `exutorio`)
 * `rio_principal_bacia.shp` (polilinha contínua do rio principal da bacia inteira, quando habilitado)
 * `rios_principais_subbacias.xlsx` (planilha com a aba `rios_subbacias` e a aba metodológica `leia-me`)
+* `rios_principais_subbacias.csv` (tabela CSV com as mesmas métricas da planilha)
