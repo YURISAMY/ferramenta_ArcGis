@@ -106,7 +106,7 @@ Por fim, o código transforma cada lista de pixels traçada em dados geográfico
    * **`z_ini` e `z_fim`:** Altitudes lidas no MDE preenchido exatamente no ponto inicial (`nascente` ou `entrada`) e no `exutorio`.
    * `decl_m_km`: Declividade média do canal em metros por quilômetro:
 
-$$\mathrm{decl\_m\_km} = \frac{z_{\mathrm{ini}} - z_{\mathrm{fim}}}{L_{\mathrm{km}}}$$
+$$\mathrm{decl} = \frac{z_{\mathrm{ini}} - z_{\mathrm{fim}}}{L_{\mathrm{km}}}$$
 
 2. **Controle de Qualidade (`qc_pct`):** Calcula a porcentagem de células dentro de cada sub-bacia `k` que efetivamente drenam (pela árvore D8 reconstruída) até o exutório da própria sub-bacia — funcionando como uma auditoria automática do encaixe geométrico entre o traçado vetorial dos polígonos e o relevo do MDE.
 3. **Georreferenciamento e Saídas:** Converte os índices `(linha, coluna)` de cada caminho para coordenadas métricas projetadas `(X, Y)` no sistema de referência do MDE (`SpatialReference`) e exporta:
