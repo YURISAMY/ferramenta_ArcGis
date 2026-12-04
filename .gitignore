@@ -1,0 +1,25 @@
+# Python
+__pycache__/
+*.pyc
+*.pyo
+
+# ArcGIS locks e temporários
+*.lock
+*.sr.lock
+
+# Compactados
+*.zip
+*.rar
+*.7z
+
+# IDEs e Sistema Operacional
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Arquivos de instrução / rascunho locais
+INSTRUCOES_AGENTE.md
+INSTRUCOES_TUTORIAL_VISUAL.md
+instru_es_completas_para_o_agente_local.md
+algoritmo explicação.md
