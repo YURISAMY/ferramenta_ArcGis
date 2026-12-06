@@ -10,7 +10,7 @@ O repositório inclui os dados de entrada da Bacia do Açude Pentecoste como est
 
 1. **Salve o arquivo da ferramenta:** Coloque o arquivo `FerramentaRioPrincipal.pyt` em uma pasta local de sua preferência.
 2. **Abra o Painel do Catálogo:** No menu superior do ArcGIS Pro, acesse a aba **Exibir** e clique em **Painel do Catálogo** para abrir a janela lateral direita.
-   ![Abrir Painel do Catálogo](docs/img/01_abrir_painel_catalogo.jpg)
+   ![Abrir Painel do Catálogo](Explicação do funcionamento/img/01_abrir_painel_catalogo.jpg)
 3. **Adicione a Caixa de Ferramentas:** No painel **Catálogo**, clique com o botão direito sobre **Caixas de Ferramentas** e selecione **Adicionar Caixa de Ferramentas**.
    ![Adicionar Caixa de Ferramentas](docs/img/02_adicionar_caixa_ferramentas.png)
 4. **Selecione o arquivo `.pyt`:** Navegue até a pasta onde você salvou o arquivo, selecione `FerramentaRioPrincipal.pyt` e clique em **OK**.
