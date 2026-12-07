@@ -10,21 +10,21 @@ O repositório inclui os dados de entrada da Bacia do Açude Pentecoste como est
 
 1. **Salve o arquivo da ferramenta:** Coloque o arquivo `FerramentaRioPrincipal.pyt` em uma pasta local de sua preferência.
 2. **Abra o Painel do Catálogo:** No menu superior do ArcGIS Pro, acesse a aba **Exibir** e clique em **Painel do Catálogo** para abrir a janela lateral direita.
-   ![Abrir Painel do Catálogo](docs/img/01_abrir_painel_catalogo.jpg)
+   ![Abrir Painel do Catálogo](code_explanation/img/01_abrir_painel_catalogo.jpg)
 3. **Adicione a Caixa de Ferramentas:** No painel **Catálogo**, clique com o botão direito sobre **Caixas de Ferramentas** e selecione **Adicionar Caixa de Ferramentas**.
-   ![Adicionar Caixa de Ferramentas](docs/img/02_adicionar_caixa_ferramentas.png)
+   ![Adicionar Caixa de Ferramentas](code_explanation/img/02_adicionar_caixa_ferramentas.png)
 4. **Selecione o arquivo `.pyt`:** Navegue até a pasta onde você salvou o arquivo, selecione `FerramentaRioPrincipal.pyt` e clique em **OK**.
-   ![Selecionar Arquivo PYT](docs/img/03_selecionar_arquivo_pyt.png)
+   ![Selecionar Arquivo PYT](code_explanation/img/03_selecionar_arquivo_pyt.png)
 5. **Abra a ferramenta e preencha os parâmetros:** Expanda `FerramentaRioPrincipal.pyt` dentro de **Caixas de Ferramentas** e dê um duplo clique em **Calcular Rio Principal das Sub-bacias**. No painel **Geoprocessamento** à direita, informe:
    - **1. Raster MDE Corrigido (Fill):** o raster de MDE preenchido (`fill`) com as altitudes de cada célula da bacia (por exemplo, `fill_pentecoste.tif`).
    - **2. Raster de Acumulação de Fluxo:** o raster de acumulação de fluxo (`flowacc`) (por exemplo, `flowacc_pentecoste.tif`).
    - **3. Shapefile das Sub-bacias:** o arquivo vetorial de polígonos das sub-bacias (por exemplo, `subbacias_pg_cop_revised_734.shp`).
    - **4. Pasta de Saída:** o diretório onde serão salvos os shapefiles, a planilha `.xlsx` e a tabela `.csv` gerados.
    - **5. Gerar também Rio Principal da Bacia Inteira (opcional):** marque se quiser exportar também a polilinha contínua do rio principal de toda a bacia (`rio_principal_bacia.shp`).
-   ![Preencher Parâmetros da Ferramenta](docs/img/04_preencher_parametros_ferramenta.jpg)
+   ![Preencher Parâmetros da Ferramenta](code_explanation/img/04_preencher_parametros_ferramenta.jpg)
 6. **Visualize os resultados no mapa:** Ao clicar em **Executar**, a ferramenta processa os dados e adiciona os shapefiles resultantes no painel **Conteúdo** do mapa ativo.
-   ![Resultado Geral na Bacia](docs/img/05_resultado_bacia_arcgis.jpg)
-   ![Detalhe dos Rios Principais por Sub-bacia](docs/img/06_detalhe_rios_subbacias.jpg)
+   ![Resultado Geral na Bacia](code_explanation/img/05_resultado_bacia_arcgis.jpg)
+   ![Detalhe dos Rios Principais por Sub-bacia](code_explanation/img/06_detalhe_rios_subbacias.jpg)
 
 ---
 
@@ -37,7 +37,7 @@ O repositório inclui os dados de entrada da Bacia do Açude Pentecoste como est
 │   ├── fill_pentecoste.*               # MDE preenchido (30 m, UTM 24S)
 │   ├── flowacc_pentecoste.*            # Raster de acumulação de fluxo
 │   └── subbacias_pg_cop_revised_734.*  # Polígonos das 734 sub-bacias
-├── docs/                               # Documentação e capturas de tela
+├── code_explanation/                   # Documentação e capturas de tela
 │   ├── METODOLOGIA_ALGORITMO.md        # Explicação dos 5 blocos do algoritmo D8
 │   └── img/                            # Capturas de tela do tutorial no ArcGIS Pro
 ├── .gitignore                          # Ignora arquivos temporários (.lock, __pycache__, etc.)
@@ -79,4 +79,4 @@ Ao rodar a ferramenta no ArcGIS Pro e apontar para uma pasta de saída (como `re
 
 ## Metodologia do algoritmo
 
-A explicação detalhada de como o algoritmo reconstrói o grafo de drenagem D8 a partir da acumulação de fluxo (`flowacc`), trata áreas planas de espelhos d'água e calcula o maior caminho em ordem topológica ($O(N)$) está em [docs/METODOLOGIA_ALGORITMO.md](docs/METODOLOGIA_ALGORITMO.md).
+A explicação detalhada de como o algoritmo reconstrói o grafo de drenagem D8 a partir da acumulação de fluxo (`flowacc`), trata áreas planas de espelhos d'água e calcula o maior caminho em ordem topológica ($O(N)$) está em [code_explanation/METODOLOGIA_ALGORITMO.md](code_explanation/METODOLOGIA_ALGORITMO.md).
